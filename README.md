@@ -27,3 +27,8 @@ A robust backend system designed to power a "circular economy" marketplace. [cit
    ```bash
    python -m venv venv
    source venv/Scripts/activate
+
+   ## Listings
+   - Initialized the listings app.
+   - Defined the core Listing model with choices for type (Give/Request), category, and status. 
+   - Applied migrations to update the database schema.
