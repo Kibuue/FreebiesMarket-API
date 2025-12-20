@@ -45,33 +45,36 @@ A robust backend system designed to power a "circular economy" marketplace. [cit
 ## 📂 Models & Schema
 
 ### 1. Users (`CustomUser`)
-Extends Django's `AbstractUser` to include marketplace-specific fields.
+Extends `AbstractUser`.
 - **Fields:** `bio`, `reputation_score`, `location`.
 
 ### 2. Listings (`Listing`)
-The central entity for items being given away or requested.
-- **Fields:**
-- `owner` (FK -> CustomUser): The user who posted the item.
-- `title` (Char): Name of the item.
-- `listing_type` (Choice): 'GIVE' or 'REQUEST'.
-- `category` (Choice): 'TECH', 'HOME', 'CLOTHING'.
-- `status` (Choice): 'OPEN', 'PENDING', 'CLOSED'.
-- `image` (ImageField): Optional photo of the item.
+The central entity for items.
+- **Fields:** `owner`, `title`, `type` (GIVE/REQUEST), `category`, `status`, `image`.
+- **Security:** Only the Owner can Update/Delete. Anyone can View.
+
+### 3. Bids (`Bid`)
+The transactional entity.
+- **Fields:** `listing`, `bidder`, `pitch`, `status`.
+- **Constraints:**
+  1. **One Bid Per User:** `unique_together` constraint prevents spam.
+  2. **No Self-Bidding:** Users cannot bid on their own items.
+- **Privacy Logic:**
+  - **Bidders** see only their own bids.
+  - **Owners** see all bids on their items.
+  - **Public** sees nothing.
 
 ## 🔌 API Endpoints
-Base URL: `/api/`
-
-| Method | Endpoint | Description | Access |
-| :--- | :--- | :--- | :--- |
-| **GET** | `/listings/` | List all items (Feed) | Public |
-| **POST** | `/listings/` | Create a new listing | Logged In Users |
-| **GET** | `/listings/{id}/` | Get details of one item | Public |
-| **PUT/PATCH** | `/listings/{id}/` | Update item details | Owner Only (To Be Enforced) |
-| **DELETE** | `/listings/{id}/` | Delete an item | Owner Only (To Be Enforced) |
+| Method | Endpoint | Access |
+| :--- | :--- | :--- |
+| **GET** | `/listings/` | Public (Feed) |
+| **POST** | `/listings/` | Logged In Users |
+| **GET** | `/bids/` | Context-Aware (See Privacy Logic) |
+| **POST** | `/bids/` | Logged In Users (Validation Enforced) |
 
 ## ⚙️ Installation & Setup (Windows Git Bash)
 
 1. **Create and Activate Virtual Environment:**
-```bash
-python -m venv venv
-source venv/Scripts/activate
+   ```bash
+   python -m venv venv
+   source venv/Scripts/activate
