@@ -5,7 +5,8 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/', include('listings.urls')), # This makes our endpoint /api/listings/
+    path('api/', include('listings.urls')),
+    path('api/', include('bids.urls')),
 ] 
 
 # This helper function allows us to see uploaded images while in development
