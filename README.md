@@ -1,81 +1,60 @@
 # FreebiesMarket API
 
-A robust backend system designed to power a "circular economy" marketplace. [cite_start]Unlike traditional classifieds, this system enforces a "Persuasive Bidding" logic where items are awarded based on the most convincing use case, rather than the fastest responder[cite: 3, 4].
+A robust backend system designed to power a "circular economy" marketplace. Unlike traditional classifieds, this system enforces a "Persuasive Bidding" logic where items are awarded based on the most convincing use case, rather than the fastest responder.
 
 ## 🚀 Project Status
-**Current Phase:** Capstone Part 3 - Step 1 Complete (Project Setup & Core Auth).
+**COMPLETED:** Capstone Phases 1-5.
+**Live Documentation:** `/api/docs/` (Swagger UI)
 
 ## 🛠 Tech Stack
-- [cite_start]**Language:** Python 3.14.1 [cite: 19]
-- [cite_start]**Framework:** Django & Django REST Framework (DRF) [cite: 20]
-- [cite_start]**Database:** SQLite (Development) / PostgreSQL (Production) [cite: 21]
-- **Image Handling:** Pillow
+- **Framework:** Django 5 & Django REST Framework (DRF)
+- **Database:** SQLite (Dev) / PostgreSQL (Prod)
+- **Docs:** OpenAPI 3.0 via `drf-spectacular`
+- **Utilities:** `django-filter` (Search), `Pillow` (Images)
 
-## 📂 Models & Schema
-### 1. Users (`CustomUser`)
-[cite_start]Extends Django's `AbstractUser` to include marketplace-specific fields[cite: 26].
-- **Fields:**
-  - `bio` (Text): User biography.
-  - [cite_start]`reputation_score` (Int): Default 0. Tracks user reliability[cite: 27].
-  - `location` (Char): User's general location.
+## 🧠 Key Features & Logic
 
-## ⚙️ Installation & Setup (Windows Git Bash)
+### 1. Smart Privacy (Context-Aware Filtering)
+- **Bids are Private:** A regular user cannot see bids on an item.
+- **Owner Visibility:** The Listing Owner can see all bids on their item.
+- **Bidder Visibility:** Bidders can only see their own bids.
+- *Implementation:* Overrode `get_queryset` in `BidViewSet`.
 
-1. **Clone the repository** (if applicable) or navigate to the project folder.
+### 2. The "Handshake Protocol"
+- **Automated Status:** When an Owner accepts a bid (`status='ACCEPTED'`), the system automatically marks the parent Listing as `PENDING`.
+- **Validation:** Serializer logic ensures users cannot bid on their own items but allows Owners to update status without validation errors.
 
-2. **Create and Activate Virtual Environment:**
-   ```bash
-   python -m venv venv
-   source venv/Scripts/activate
-
-   ## Listings
-   - Initialized the listings app.
-   - Defined the core Listing model with choices for type (Give/Request), category, and status. 
-   - Applied migrations to update the database schema.
-
-   ## 🚀 Project Status
-**Current Phase:** Capstone Part 3 - Step 2 Complete (Listings API Live).
-
-## 🛠 Tech Stack
-- **Language:** Python 3.14.1
-- **Framework:** Django & Django REST Framework (DRF)
-- **Database:** SQLite (Development) / PostgreSQL (Production)
-- **Image Handling:** Pillow
-
-## 📂 Models & Schema
-
-### 1. Users (`CustomUser`)
-Extends `AbstractUser`.
-- **Fields:** `bio`, `reputation_score`, `location`.
-
-### 2. Listings (`Listing`)
-The central entity for items.
-- **Fields:** `owner`, `title`, `type` (GIVE/REQUEST), `category`, `status`, `image`.
-- **Security:** Only the Owner can Update/Delete. Anyone can View.
-
-### 3. Bids (`Bid`)
-The transactional entity.
-- **Fields:** `listing`, `bidder`, `pitch`, `status`.
-- **Constraints:**
-  1. **One Bid Per User:** `unique_together` constraint prevents spam.
-  2. **No Self-Bidding:** Users cannot bid on their own items.
-- **Privacy Logic:**
-  - **Bidders** see only their own bids.
-  - **Owners** see all bids on their items.
-  - **Public** sees nothing.
+### 3. Advanced Filtering
+- Users can filter listings by:
+  - **Type:** `?listing_type=GIVE` or `REQUEST`
+  - **Category:** `?category=TECH`
+  - **Search:** `?search=iphone`
 
 ## 🔌 API Endpoints
-| Method | Endpoint | Access |
-| :--- | :--- | :--- |
-| **GET** | `/listings/` | Public (Feed) |
-| **POST** | `/listings/` | Logged In Users |
-| **GET** | `/bids/` | Context-Aware (See Privacy Logic) |
-| **POST** | `/bids/` | Logged In Users (Validation Enforced) |
+| Feature | Method | Endpoint | Access |
+| :--- | :--- | :--- | :--- |
+| **Docs** | GET | `/api/docs/` | Public (Swagger UI) |
+| **Auth** | POST | `/api-auth/login/` | Public |
+| **Listings** | GET | `/api/listings/` | Public (Supports Filters) |
+| **Listings** | POST | `/api/listings/` | Auth Required |
+| **Bids** | GET | `/api/bids/` | Private (See Logic Above) |
+| **Bids** | POST | `/api/bids/` | Auth Required (One per User) |
+| **Handshake** | PUT | `/api/bids/{id}/` | Owner Only (Accept/Reject) |
 
-### 🧠 Business Logic Automation
-- **The Handshake Protocol:**
-  - When a Listing Owner sets a Bid status to `ACCEPTED`, the system automatically updates the parent Listing status to `PENDING`.
-  - Security Check: Only the Listing Owner can change a bid's status.
-  - Validation Fix: Serializer validation (self-bidding check) is skipped during updates to allow the Owner to interact with the data.
+## ⚙️ Installation & Setup
 
+1. **Clone & Install:**
+  
+   python -m venv venv
+   source venv/Scripts/activate  # (Windows: venv\Scripts\activate)
+   pip install django djangorestframework pillow django-filter drf-spectacular
 
+2. **Database Setup:**
+
+python manage.py migrate
+python manage.py createsuperuser
+
+3. **Run Server:**
+
+python manage.py runserver
+Access Docs: http://127.0.0.1:8000/api/docs/
