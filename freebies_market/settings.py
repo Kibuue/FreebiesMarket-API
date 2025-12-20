@@ -37,12 +37,33 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+   # Third party
     'rest_framework',
     'django_filters',
+    'drf_spectacular',
+
+    # Local apps
     'users',
     'listings',
     'bids',
 ]
+
+# Configured DRF to use Spectacular for docs
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.BasicAuthentication',
+    ],
+}
+
+# Configured the Documentation Metadata
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'FreebiesMarket API',
+    'DESCRIPTION': 'A circular economy marketplace API with persuasive bidding logic.',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
