@@ -72,9 +72,10 @@ The transactional entity.
 | **GET** | `/bids/` | Context-Aware (See Privacy Logic) |
 | **POST** | `/bids/` | Logged In Users (Validation Enforced) |
 
-## ⚙️ Installation & Setup (Windows Git Bash)
+### 🧠 Business Logic Automation
+- **The Handshake Protocol:**
+  - When a Listing Owner sets a Bid status to `ACCEPTED`, the system automatically updates the parent Listing status to `PENDING`.
+  - Security Check: Only the Listing Owner can change a bid's status.
+  - Validation Fix: Serializer validation (self-bidding check) is skipped during updates to allow the Owner to interact with the data.
 
-1. **Create and Activate Virtual Environment:**
-   ```bash
-   python -m venv venv
-   source venv/Scripts/activate
+
