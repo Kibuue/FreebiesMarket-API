@@ -32,3 +32,46 @@ A robust backend system designed to power a "circular economy" marketplace. [cit
    - Initialized the listings app.
    - Defined the core Listing model with choices for type (Give/Request), category, and status. 
    - Applied migrations to update the database schema.
+
+   ## 🚀 Project Status
+**Current Phase:** Capstone Part 3 - Step 2 Complete (Listings API Live).
+
+## 🛠 Tech Stack
+- **Language:** Python 3.14.1
+- **Framework:** Django & Django REST Framework (DRF)
+- **Database:** SQLite (Development) / PostgreSQL (Production)
+- **Image Handling:** Pillow
+
+## 📂 Models & Schema
+
+### 1. Users (`CustomUser`)
+Extends Django's `AbstractUser` to include marketplace-specific fields.
+- **Fields:** `bio`, `reputation_score`, `location`.
+
+### 2. Listings (`Listing`)
+The central entity for items being given away or requested.
+- **Fields:**
+- `owner` (FK -> CustomUser): The user who posted the item.
+- `title` (Char): Name of the item.
+- `listing_type` (Choice): 'GIVE' or 'REQUEST'.
+- `category` (Choice): 'TECH', 'HOME', 'CLOTHING'.
+- `status` (Choice): 'OPEN', 'PENDING', 'CLOSED'.
+- `image` (ImageField): Optional photo of the item.
+
+## 🔌 API Endpoints
+Base URL: `/api/`
+
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| **GET** | `/listings/` | List all items (Feed) | Public |
+| **POST** | `/listings/` | Create a new listing | Logged In Users |
+| **GET** | `/listings/{id}/` | Get details of one item | Public |
+| **PUT/PATCH** | `/listings/{id}/` | Update item details | Owner Only (To Be Enforced) |
+| **DELETE** | `/listings/{id}/` | Delete an item | Owner Only (To Be Enforced) |
+
+## ⚙️ Installation & Setup (Windows Git Bash)
+
+1. **Create and Activate Virtual Environment:**
+```bash
+python -m venv venv
+source venv/Scripts/activate
